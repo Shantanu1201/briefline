@@ -39,10 +39,7 @@ export class XHandleProvider implements NewsProvider {
   private cachedTweets: { expiresAt: number; items: RawArticle[] } | null = null;
 
   isConfigured(): boolean {
-    return (
-      Boolean(process.env.X_BEARER_TOKEN?.trim()) &&
-      process.env.BRIEFLINE_DEMO_ONLY !== 'true'
-    );
+    return Boolean(process.env.X_BEARER_TOKEN?.trim());
   }
 
   async fetchByTopic(topic: TopicId): Promise<RawArticle[]> {
@@ -97,7 +94,6 @@ export class XHandleProvider implements NewsProvider {
         topics: classifyTweetTopics(cleaned),
         tags: ['Wire', 'ANI'],
         explicitBreaking: /\bbreaking\b/i.test(cleaned),
-        isDemo: false,
       };
     });
 

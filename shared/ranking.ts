@@ -1,5 +1,33 @@
 import type { ArticleCluster } from './deduplication.js';
-import type { TopicId } from './types.js';
+import type { RawArticle, TopicId } from './types.js';
+
+const NON_MBA_NOISE_PATTERN =
+  /\b(horoscope|astrology|zodiac|bigg boss|bollywood|celebrity|box office|trailer|web series|murder|homicide|rape|sexual assault|kidnap|robbery|theft|burglary|road accident|car crash|bus accident|drowned|suicide|weather forecast|rain alert|heatwave|traffic jam|viral video|meme)\b/i;
+
+const MBA_SIGNAL_PATTERN =
+  /\b(market|markets|stock|stocks|sensex|nifty|rbi|fed|ecb|sebi|ipo|bank|banking|credit|loan|yield|bond|rupee|dollar|inflation|cpi|gdp|economy|economic|fiscal|budget|gst|tax|tariff|trade|export|import|policy|regulation|regulatory|cci|antitrust|merger|acquisition|acquire|m&a|demerger|stake|buyout|joint venture|valuation|earnings|quarter|profit|revenue|ebitda|margin|capex|supply chain|investment|investor|fii|dii|fund|funding|vc|venture|startup|unicorn|founder|ceo|cfo|board|governance|layoff|hiring|workforce|enterprise|ai|semiconductor|cloud|saas|fintech|fmcg|retail|d2c|pricing|brand|consumer|oil|crude|opec|energy|telecom|aviation|automotive|ev|pharma|steel|manufacturing|pli|infrastructure|company|companies|corporate|industry|sector|business)\b/i;
+
+const SPORTS_BUSINESS_PATTERN =
+  /\b(ipl|bcci|media rights|broadcast|sponsor|sponsorship|franchise|auction|valuation|revenue|league|olympics|icc|fifa|world cup|cricket|tennis|badminton|chess|formula 1|f1)\b/i;
+
+/**
+ * Filters out general-news noise (crime, gossip, horoscopes, local incidents)
+ * so MBA students only see commercially, economically, or strategically relevant news.
+ */
+export function isMbaRelevant(article: RawArticle, targetTopic: TopicId): boolean {
+  const text = `${article.title} ${article.description ?? ''}`;
+  const hasMbaSignal = MBA_SIGNAL_PATTERN.test(text);
+
+  if (NON_MBA_NOISE_PATTERN.test(text) && !hasMbaSignal) {
+    return false;
+  }
+
+  if (targetTopic === 'sports') {
+    return SPORTS_BUSINESS_PATTERN.test(text) || hasMbaSignal;
+  }
+
+  return hasMbaSignal;
+}
 
 interface SignalRule {
   pattern: RegExp;
@@ -104,11 +132,9 @@ export function assessArticleCluster(
       ? `Covered by ${distinctPublishers} publishers, indicating broad business interest.`
       : 'Relevant sector update for general commercial awareness.';
 
-  const whyItMatters =
-    primary.curatedBrief?.whyItMatters ??
-    (bestRule
-      ? bestRule.whyItMatters
-      : `Helps track current developments in ${primary.publisher}'s coverage for business conversations.`);
+  const whyItMatters = bestRule
+    ? bestRule.whyItMatters
+    : `Helps track current developments in ${primary.publisher}'s coverage for business conversations.`;
 
   return {
     score,

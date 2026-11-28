@@ -76,10 +76,10 @@ export function clusterArticles(articles: RawArticle[]): ArticleCluster[] {
   }
 
   return clusters.map((cluster) => {
-    // Pick the item with the longest description (or curatedBrief) as primary
+    // Pick the item with the longest description as primary
     const sorted = [...cluster.items].sort((a, b) => {
-      const aRichness = (a.curatedBrief ? 500 : 0) + (a.description?.length ?? 0);
-      const bRichness = (b.curatedBrief ? 500 : 0) + (b.description?.length ?? 0);
+      const aRichness = a.description?.length ?? 0;
+      const bRichness = b.description?.length ?? 0;
       if (bRichness !== aRichness) return bRichness - aRichness;
       return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
     });

@@ -1,28 +1,61 @@
-import { DEMO_ARTICLES } from '../../shared/demoData.js';
-import { processArticlesToStories } from '../../shared/pipeline.js';
 import type { FeedResponse, TopicId } from '../../shared/types.js';
 
-export async function fetchTopicFeed(topic: TopicId, refresh = false): Promise<FeedResponse> {
-  try {
-    const query = new URLSearchParams({ topic });
-    if (refresh) query.set('refresh', 'true');
-
-    const baseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
-    const response = await fetch(`${baseUrl}/api/news?${query.toString()}`);
-    if (!response.ok) {
-      throw new Error(`Feed request failed (${response.status})`);
-    }
-    return (await response.json()) as FeedResponse;
-  } catch {
-    // Graceful offline / API-unavailable fallback: always clearly marked as Demo data
-    const demoArticles = DEMO_ARTICLES.filter((article) => article.topics.includes(topic));
-    return {
-      topic,
-      stories: processArticlesToStories(demoArticles, topic, true),
-      mode: 'demo',
-      providersActive: ['Demo Data (Offline Fallback)'],
-      fetchedAt: new Date().toISOString(),
-      notice: 'News API server is unreachable; displaying clearly labeled sample stories.',
-    };
+export class NoConnectivityError extends Error {
+  constructor(
+    message = 'No internet/connectivity found. Please check your connection and try again.'
+  ) {
+    super(message);
+    this.name = 'NoConnectivityError';
   }
+}
+
+export async function fetchTopicFeed(
+  topic: TopicId,
+  refresh = false
+): Promise<FeedResponse> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new NoConnectivityError();
+  }
+
+  const query = new URLSearchParams({ topic });
+  if (refresh) query.set('refresh', 'true');
+
+  const baseUrl =
+    (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(
+      /\/$/,
+      ''
+    ) ?? '';
+
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}/api/news?${query.toString()}`);
+  } catch {
+    throw new NoConnectivityError();
+  }
+
+  if (!response.ok) {
+    let errorBody: { errorCode?: string; error?: string } | null = null;
+    try {
+      errorBody = (await response.json()) as {
+        errorCode?: string;
+        error?: string;
+      };
+    } catch {
+      // ignore parse failure
+    }
+
+    if (
+      response.status === 503 ||
+      errorBody?.errorCode === 'NO_CONNECTIVITY'
+    ) {
+      throw new NoConnectivityError(
+        errorBody?.error ??
+          'No internet/connectivity found. Unable to reach live news sources.'
+      );
+    }
+
+    throw new Error(errorBody?.error ?? `Feed request failed (${response.status})`);
+  }
+
+  return (await response.json()) as FeedResponse;
 }

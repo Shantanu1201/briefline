@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ConnectivityError, NewsService } from '../server/services/newsService.js';
 import { buildStoryBrief } from '../shared/briefing.js';
 import { clusterArticles } from '../shared/deduplication.js';
 import { processArticlesToStories } from '../shared/pipeline.js';
@@ -101,9 +102,46 @@ describe('Briefline ranking, deduplication, and briefing', () => {
       },
     ];
 
-    const stories = processArticlesToStories(articles, 'business-strategy', false);
+    const stories = processArticlesToStories(articles, 'business-strategy');
     expect(stories[0].id).toBe('high');
     expect(stories[0].isBreaking).toBe(true);
     expect(stories[1].isBreaking).toBe(false);
+  });
+
+  it('throws ConnectivityError when no live articles can be fetched', async () => {
+    const offlineService = new NewsService([]);
+    await expect(offlineService.getFeed('finance-markets')).rejects.toThrow(
+      ConnectivityError
+    );
+  });
+
+  it('filters out non-MBA general noise such as horoscopes or local crime', () => {
+    const articles: RawArticle[] = [
+      {
+        id: 'noise-1',
+        title: 'Daily horoscope today: what your zodiac sign predicts',
+        url: 'https://example.com/horoscope',
+        publisher: 'The Times of India',
+        publishedAt: '2026-11-28T10:00:00Z',
+        description: 'Astrology forecast for Aries and Taurus.',
+        topics: ['india'],
+        tags: ['Lifestyle'],
+      },
+      {
+        id: 'mba-1',
+        title: 'RBI tightens unsecured retail lending norms for banks and NBFCs',
+        url: 'https://example.com/rbi',
+        publisher: 'Mint',
+        publishedAt: '2026-11-28T11:00:00Z',
+        description: 'Risk weights raised by 25 percentage points on consumer credit.',
+        topics: ['finance-markets', 'india'],
+        tags: ['RBI'],
+      },
+    ];
+
+    const stories = processArticlesToStories(articles, 'india');
+    expect(stories).toHaveLength(1);
+    expect(stories[0].id).toBe('mba-1');
+    expect(stories[0].region).toBe('india');
   });
 });

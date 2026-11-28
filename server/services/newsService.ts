@@ -1,6 +1,5 @@
 import { processArticlesToStories } from '../../shared/pipeline.js';
 import type { FeedResponse, RawArticle, TopicId } from '../../shared/types.js';
-import { DemoNewsProvider } from '../providers/demoProvider.js';
 import { NewsApiProvider } from '../providers/newsApiProvider.js';
 import { RssNewsProvider } from '../providers/rssProvider.js';
 import type { NewsProvider } from '../providers/types.js';
@@ -13,9 +12,18 @@ interface CacheEntry {
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
+export class ConnectivityError extends Error {
+  readonly code = 'NO_CONNECTIVITY';
+  constructor(
+    message = 'No internet/connectivity found. Unable to fetch live news feeds.'
+  ) {
+    super(message);
+    this.name = 'ConnectivityError';
+  }
+}
+
 export class NewsService {
   private readonly liveProviders: NewsProvider[];
-  private readonly demoProvider: DemoNewsProvider;
   private readonly cache = new Map<TopicId, CacheEntry>();
 
   constructor(
@@ -23,11 +31,9 @@ export class NewsService {
       new RssNewsProvider(),
       new NewsApiProvider(),
       new XHandleProvider(),
-    ],
-    demoProvider: DemoNewsProvider = new DemoNewsProvider()
+    ]
   ) {
     this.liveProviders = liveProviders;
-    this.demoProvider = demoProvider;
   }
 
   async getFeed(topic: TopicId, forceRefresh = false): Promise<FeedResponse> {
@@ -58,36 +64,19 @@ export class NewsService {
       }
     }
 
-    if (liveArticles.length > 0) {
-      const stories = processArticlesToStories(liveArticles, topic, false);
-      const response: FeedResponse = {
-        topic,
-        stories,
-        mode: 'live',
-        providersActive: activeNames,
-        fetchedAt: new Date().toISOString(),
-      };
-      this.cache.set(topic, { expiresAt: Date.now() + CACHE_TTL_MS, response });
-      return response;
+    if (liveArticles.length === 0) {
+      throw new ConnectivityError();
     }
 
-    // Graceful fallback to clearly labeled Demo data
-    const demoArticles = await this.demoProvider.fetchByTopic(topic);
-    const stories = processArticlesToStories(demoArticles, topic, true);
-    const notice =
-      process.env.BRIEFLINE_DEMO_ONLY === 'true'
-        ? 'Demo mode is enabled via BRIEFLINE_DEMO_ONLY=true.'
-        : 'Live feeds are currently unavailable or unconfigured; showing clearly labeled sample stories.';
-
+    const stories = processArticlesToStories(liveArticles, topic);
     const response: FeedResponse = {
       topic,
       stories,
-      mode: 'demo',
-      providersActive: [this.demoProvider.name],
+      mode: 'live',
+      providersActive: activeNames,
       fetchedAt: new Date().toISOString(),
-      notice,
     };
-    this.cache.set(topic, { expiresAt: Date.now() + 60_000, response });
+    this.cache.set(topic, { expiresAt: Date.now() + CACHE_TTL_MS, response });
     return response;
   }
 }

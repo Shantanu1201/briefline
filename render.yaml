@@ -11,8 +11,6 @@ services:
         value: production
       - key: BRIEFLINE_ENABLE_RSS
         value: "true"
-      - key: BRIEFLINE_DEMO_ONLY
-        value: "false"
       - key: NEWSAPI_KEY
         sync: false
       - key: X_BEARER_TOKEN

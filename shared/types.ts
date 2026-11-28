@@ -6,7 +6,11 @@ export type TopicId =
   | 'marketing-brands'
   | 'startups-entrepreneurship'
   | 'sports'
-  | 'leadership-people';
+  | 'leadership-people'
+  | 'india'
+  | 'international';
+
+export type StoryRegion = 'india' | 'international';
 
 export interface TopicDefinition {
   id: TopicId;
@@ -26,14 +30,8 @@ export interface RawArticle {
   description?: string;
   topics: TopicId[];
   tags: string[];
+  region?: StoryRegion;
   explicitBreaking?: boolean;
-  /** Optional curated editorial brief fields (only used in demo/curated datasets) */
-  curatedBrief?: {
-    whatHappened: string[];
-    whyItMatters: string;
-    whatToWatch: string;
-  };
-  isDemo?: boolean;
 }
 
 export interface RelatedCoverage {
@@ -61,6 +59,7 @@ export interface StoryItem {
   summary: string;
   topics: TopicId[];
   tags: string[];
+  region: StoryRegion;
   isBreaking: boolean;
   isTrending: boolean;
   whyItMatters: string;
@@ -68,13 +67,12 @@ export interface StoryItem {
   relevanceScore: number;
   relatedCoverage: RelatedCoverage[];
   brief: StoryBrief;
-  isDemo: boolean;
 }
 
 export interface FeedResponse {
   topic: TopicId;
   stories: StoryItem[];
-  mode: 'live' | 'demo';
+  mode: 'live';
   providersActive: string[];
   fetchedAt: string;
   notice?: string;

@@ -104,6 +104,29 @@ export const TOPICS: TopicDefinition[] = [
       'placement', 'executive'
     ],
   },
+  {
+    id: 'india',
+    sectionCode: '09',
+    name: 'India',
+    description: 'Indian markets, RBI policy, domestic conglomerates, startups, and regulatory shifts.',
+    cue: 'India Desk',
+    keywords: [
+      'india', 'indian', 'rbi', 'sebi', 'nifty', 'sensex', 'rupee', 'gst', 'pli',
+      'mumbai', 'delhi', 'bengaluru', 'hyderabad', 'tata', 'reliance', 'adani', 'upi'
+    ],
+  },
+  {
+    id: 'international',
+    sectionCode: '10',
+    name: 'International',
+    description: 'Global central banks, US/EU/Asia markets, trade tariffs, geopolitics, and multinationals.',
+    cue: 'Global Desk',
+    keywords: [
+      'fed', 'federal reserve', 'ecb', 'wall street', 'nasdaq', 's&p', 'china', 'europe',
+      'us ', 'u.s.', 'uk ', 'tariff', 'geopolitics', 'imf', 'world bank', 'opec', 'global',
+      'semiconductor', 'trade war', 'dollar', 'treasury'
+    ],
+  },
 ];
 
 export const TOPIC_MAP: Record<TopicId, TopicDefinition> = Object.fromEntries(

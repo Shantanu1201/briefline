@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isValidTopicId, TOPICS } from '../shared/topics.js';
-import { NewsService } from './services/newsService.js';
+import { ConnectivityError, NewsService } from './services/newsService.js';
 
 const app = express();
 const newsService = new NewsService();
@@ -13,7 +13,6 @@ const port = Number(process.env.PORT || 3001);
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
-    demoOnly: process.env.BRIEFLINE_DEMO_ONLY === 'true',
     rssEnabled: process.env.BRIEFLINE_ENABLE_RSS !== 'false',
     newsApiConfigured: Boolean(process.env.NEWSAPI_KEY?.trim()),
     xApiConfigured: Boolean(process.env.X_BEARER_TOKEN?.trim()),
@@ -25,7 +24,8 @@ app.get('/api/topics', (_req, res) => {
 });
 
 app.get('/api/news', async (req, res) => {
-  const rawTopic = typeof req.query.topic === 'string' ? req.query.topic : 'finance-markets';
+  const rawTopic =
+    typeof req.query.topic === 'string' ? req.query.topic : 'finance-markets';
   if (!isValidTopicId(rawTopic)) {
     res.status(400).json({ error: `Unknown topic: ${rawTopic}` });
     return;
@@ -36,7 +36,15 @@ app.get('/api/news', async (req, res) => {
     const feed = await newsService.getFeed(rawTopic, refresh);
     res.json(feed);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to load news feed';
+    if (err instanceof ConnectivityError) {
+      res.status(503).json({
+        errorCode: err.code,
+        error: err.message,
+      });
+      return;
+    }
+    const message =
+      err instanceof Error ? err.message : 'Failed to load news feed';
     res.status(500).json({ error: message });
   }
 });

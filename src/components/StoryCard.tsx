@@ -1,37 +1,65 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Bookmark } from 'lucide-react';
 import { TOPIC_MAP } from '../../shared/topics.js';
 import type { StoryItem } from '../../shared/types.js';
 import { formatPublishedDateTime } from '../utils/dateFormat.js';
 
 interface StoryCardProps {
   story: StoryItem;
+  isSaved: boolean;
+  isHighlighted?: boolean;
+  onToggleSave: (story: StoryItem) => void;
   onOpenStory: (story: StoryItem) => void;
 }
 
-export function StoryCard({ story, onOpenStory }: StoryCardProps) {
+export function StoryCard({
+  story,
+  isSaved,
+  isHighlighted = false,
+  onToggleSave,
+  onOpenStory,
+}: StoryCardProps) {
   const topicLabels = story.topics
     .map((id) => TOPIC_MAP[id]?.name)
     .filter(Boolean);
 
   return (
-    <article className="story-card">
-      <div className="story-meta-row">
-        <span className="story-publisher">{story.publisher}</span>
-        <span aria-hidden="true">·</span>
-        <time dateTime={story.publishedAt}>
-          {formatPublishedDateTime(story.publishedAt)}
-        </time>
-        {story.isBreaking && (
-          <span className="badge badge--breaking">Breaking</span>
-        )}
-        {story.isTrending && (
-          <span
-            className="badge badge--trending"
-            title={`Covered by ${story.relatedCoverage.length + 1} publishers in this feed`}
-          >
-            Trending · {story.relatedCoverage.length + 1} sources
-          </span>
-        )}
+    <article
+      id={`story-${story.id}`}
+      className={`story-card${isHighlighted ? ' story-card--highlighted' : ''}`}
+    >
+      <div className="story-meta-top">
+        <div className="story-meta-row">
+          <span className="story-publisher">{story.publisher}</span>
+          <span aria-hidden="true">·</span>
+          <time dateTime={story.publishedAt}>
+            {formatPublishedDateTime(story.publishedAt)}
+          </time>
+          {story.isBreaking && (
+            <span className="badge badge--breaking">Breaking</span>
+          )}
+          {story.isTrending && (
+            <span
+              className="badge badge--trending"
+              title={`Covered by ${story.relatedCoverage.length + 1} publishers in this feed`}
+            >
+              Trending · {story.relatedCoverage.length + 1} sources
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="icon-action-btn"
+          aria-pressed={isSaved}
+          aria-label={isSaved ? 'Remove from saved briefs' : 'Save brief'}
+          onClick={() => onToggleSave(story)}
+        >
+          <Bookmark
+            size={15}
+            fill={isSaved ? 'currentColor' : 'none'}
+            aria-hidden="true"
+          />
+        </button>
       </div>
 
       <button
@@ -53,6 +81,9 @@ export function StoryCard({ story, onOpenStory }: StoryCardProps) {
 
       <div className="story-footer-row">
         <div className="tag-list" aria-label="Topic tags">
+          <span className="tag-chip">
+            {story.region === 'india' ? 'India' : 'International'}
+          </span>
           {topicLabels.map((label) => (
             <span key={label} className="tag-chip">
               {label}

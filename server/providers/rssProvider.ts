@@ -20,31 +20,31 @@ export const RSS_FEED_REGISTRY: RssFeedSource[] = [
   {
     publisher: 'The Economic Times',
     url: 'https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms',
-    topics: ['finance-markets'],
+    topics: ['finance-markets', 'india'],
     defaultTag: 'Markets',
   },
   {
     publisher: 'The Economic Times',
     url: 'https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms',
-    topics: ['economy-policy'],
+    topics: ['economy-policy', 'india'],
     defaultTag: 'Economy',
   },
   {
     publisher: 'The Economic Times',
     url: 'https://economictimes.indiatimes.com/news/company/rssfeeds/2143429.cms',
-    topics: ['business-strategy', 'leadership-people'],
+    topics: ['business-strategy', 'leadership-people', 'india'],
     defaultTag: 'Corporate',
   },
   {
     publisher: 'The Economic Times',
     url: 'https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms',
-    topics: ['technology', 'startups-entrepreneurship'],
+    topics: ['technology', 'startups-entrepreneurship', 'india'],
     defaultTag: 'Tech',
   },
   {
     publisher: 'The Economic Times',
     url: 'https://economictimes.indiatimes.com/industry/services/advertising/rssfeeds/13354120.cms',
-    topics: ['marketing-brands'],
+    topics: ['marketing-brands', 'india'],
     defaultTag: 'Brands & Media',
   },
 
@@ -52,25 +52,25 @@ export const RSS_FEED_REGISTRY: RssFeedSource[] = [
   {
     publisher: 'Mint',
     url: 'https://www.livemint.com/rss/markets',
-    topics: ['finance-markets'],
+    topics: ['finance-markets', 'india'],
     defaultTag: 'Markets',
   },
   {
     publisher: 'Mint',
     url: 'https://www.livemint.com/rss/companies',
-    topics: ['business-strategy', 'leadership-people', 'startups-entrepreneurship'],
+    topics: ['business-strategy', 'leadership-people', 'startups-entrepreneurship', 'india'],
     defaultTag: 'Companies',
   },
   {
     publisher: 'Mint',
     url: 'https://www.livemint.com/rss/economy',
-    topics: ['economy-policy'],
+    topics: ['economy-policy', 'india'],
     defaultTag: 'Policy & Macro',
   },
   {
     publisher: 'Mint',
     url: 'https://www.livemint.com/rss/technology',
-    topics: ['technology'],
+    topics: ['technology', 'india'],
     defaultTag: 'Technology',
   },
   {
@@ -84,7 +84,7 @@ export const RSS_FEED_REGISTRY: RssFeedSource[] = [
   {
     publisher: 'The Times of India',
     url: 'https://timesofindia.indiatimes.com/rssfeeds/1898055.cms',
-    topics: ['business-strategy', 'economy-policy', 'finance-markets', 'marketing-brands'],
+    topics: ['business-strategy', 'economy-policy', 'finance-markets', 'marketing-brands', 'india'],
     defaultTag: 'India Business',
   },
   {
@@ -104,13 +104,13 @@ export const RSS_FEED_REGISTRY: RssFeedSource[] = [
   {
     publisher: 'Hindustan Times',
     url: 'https://www.hindustantimes.com/feeds/rss/business/rssfeed.xml',
-    topics: ['finance-markets', 'business-strategy', 'economy-policy', 'startups-entrepreneurship'],
+    topics: ['finance-markets', 'business-strategy', 'economy-policy', 'startups-entrepreneurship', 'india'],
     defaultTag: 'Business',
   },
   {
     publisher: 'Hindustan Times',
     url: 'https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml',
-    topics: ['economy-policy', 'leadership-people'],
+    topics: ['economy-policy', 'leadership-people', 'india'],
     defaultTag: 'India',
   },
   {
@@ -130,25 +130,25 @@ export const RSS_FEED_REGISTRY: RssFeedSource[] = [
   {
     publisher: 'CNBC',
     url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147',
-    topics: ['business-strategy', 'marketing-brands', 'leadership-people'],
+    topics: ['business-strategy', 'marketing-brands', 'leadership-people', 'international'],
     defaultTag: 'Global Business',
   },
   {
     publisher: 'CNBC',
     url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664',
-    topics: ['finance-markets'],
+    topics: ['finance-markets', 'international'],
     defaultTag: 'Global Markets',
   },
   {
     publisher: 'CNBC',
     url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19854910',
-    topics: ['technology', 'startups-entrepreneurship'],
+    topics: ['technology', 'startups-entrepreneurship', 'international'],
     defaultTag: 'Tech',
   },
   {
     publisher: 'CNBC',
     url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362',
-    topics: ['economy-policy'],
+    topics: ['economy-policy', 'international'],
     defaultTag: 'World Economy',
   },
 
@@ -156,13 +156,13 @@ export const RSS_FEED_REGISTRY: RssFeedSource[] = [
   {
     publisher: 'The Washington Post',
     url: 'https://feeds.washingtonpost.com/rss/business',
-    topics: ['business-strategy', 'finance-markets', 'economy-policy', 'technology'],
+    topics: ['business-strategy', 'finance-markets', 'economy-policy', 'technology', 'international'],
     defaultTag: 'Global Business',
   },
   {
     publisher: 'The Washington Post',
     url: 'https://feeds.washingtonpost.com/rss/world',
-    topics: ['economy-policy', 'leadership-people'],
+    topics: ['economy-policy', 'leadership-people', 'international'],
     defaultTag: 'World',
   },
   {
@@ -176,13 +176,13 @@ export const RSS_FEED_REGISTRY: RssFeedSource[] = [
   {
     publisher: 'The New Yorker',
     url: 'https://www.newyorker.com/feed/news',
-    topics: ['business-strategy', 'economy-policy', 'leadership-people', 'marketing-brands'],
+    topics: ['business-strategy', 'economy-policy', 'leadership-people', 'marketing-brands', 'international'],
     defaultTag: 'Analysis',
   },
   {
     publisher: 'The New Yorker',
     url: 'https://www.newyorker.com/feed/tech',
-    topics: ['technology'],
+    topics: ['technology', 'international'],
     defaultTag: 'Tech & Culture',
   },
 
@@ -190,7 +190,7 @@ export const RSS_FEED_REGISTRY: RssFeedSource[] = [
   {
     publisher: 'Al Jazeera',
     url: 'https://www.aljazeera.com/xml/rss/all.xml',
-    topics: ['economy-policy', 'business-strategy', 'sports'],
+    topics: ['economy-policy', 'business-strategy', 'international'],
     defaultTag: 'Global Affairs',
   },
 ];
@@ -242,7 +242,7 @@ export class RssNewsProvider implements NewsProvider {
   readonly name = 'Official Publisher RSS (ET, Mint, TOI)';
 
   isConfigured(): boolean {
-    return process.env.BRIEFLINE_ENABLE_RSS !== 'false' && process.env.BRIEFLINE_DEMO_ONLY !== 'true';
+    return process.env.BRIEFLINE_ENABLE_RSS !== 'false';
   }
 
   async fetchByTopic(topic: TopicId): Promise<RawArticle[]> {
@@ -315,7 +315,6 @@ export class RssNewsProvider implements NewsProvider {
             topics,
             tags: Array.from(new Set(tags)),
             explicitBreaking: hasExplicitBreakingSignal(title, item.category),
-            isDemo: false,
           };
         })
         .filter((item): item is RawArticle => item !== null);

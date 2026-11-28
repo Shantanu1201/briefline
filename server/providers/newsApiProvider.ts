@@ -12,6 +12,8 @@ const TOPIC_QUERIES: Record<TopicId, string> = {
   'startups-entrepreneurship': 'India startup OR venture funding OR unicorn OR IPO',
   sports: 'India sports OR cricket OR IPL OR BCCI OR Olympics',
   'leadership-people': 'India CEO OR board governance OR hiring OR leadership',
+  india: 'India business OR economy OR RBI OR corporate OR Sensex',
+  international: 'global economy OR Federal Reserve OR tariffs OR Wall Street OR corporate',
 };
 
 interface NewsApiResponse {
@@ -33,7 +35,7 @@ export class NewsApiProvider implements NewsProvider {
   readonly name = 'NewsAPI.org';
 
   isConfigured(): boolean {
-    return Boolean(process.env.NEWSAPI_KEY?.trim()) && process.env.BRIEFLINE_DEMO_ONLY !== 'true';
+    return Boolean(process.env.NEWSAPI_KEY?.trim());
   }
 
   async fetchByTopic(topic: TopicId): Promise<RawArticle[]> {
@@ -76,7 +78,6 @@ export class NewsApiProvider implements NewsProvider {
             topics: [topic],
             tags: [TOPIC_MAP[topic].cue],
             explicitBreaking: /\bbreaking\b/i.test(title),
-            isDemo: false,
           };
         })
         .filter((a): a is RawArticle => a !== null);

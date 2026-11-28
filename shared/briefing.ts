@@ -25,24 +25,14 @@ function splitSentences(text: string): string[] {
 }
 
 /**
- * Builds a concise, original-wording brief (~40% context) strictly from
- * available source metadata. Never invents facts not present in the source.
+ * Builds a structured ~60% context brief strictly from available source metadata.
+ * Never invents facts not present in the source.
  */
 export function buildStoryBrief(
   article: RawArticle,
   whyItMatters: string,
   relatedPublisherCount: number
 ): StoryBrief {
-  if (article.curatedBrief) {
-    return {
-      hasSufficientContext: true,
-      paragraphs: [article.curatedBrief.whatHappened[0] ?? ''],
-      bullets: article.curatedBrief.whatHappened.slice(1),
-      whyItMatters: article.curatedBrief.whyItMatters,
-      whatMayHappenNext: article.curatedBrief.whatToWatch,
-    };
-  }
-
   const cleaned = cleanFeedText(article.description);
   const sentences = splitSentences(cleaned);
 
@@ -59,11 +49,10 @@ export function buildStoryBrief(
     };
   }
 
-  // Synthesize without copying the raw feed block verbatim:
-  // Frame the headline + extracted factual points into clean, scannable bullets.
+  // Synthesize up to ~60% context from all available feed sentences without copying verbatim blocks.
   const leadSummary = `According to ${article.publisher}, ${article.title.charAt(0).toLowerCase()}${article.title.slice(1).replace(/\.$/, '')}.`;
 
-  const contextBullets = sentences.slice(0, 3).map((sentence) => {
+  const contextBullets = sentences.slice(0, 5).map((sentence) => {
     const normalized = sentence.replace(/\.$/, '');
     return normalized;
   });

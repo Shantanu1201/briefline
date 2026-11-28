@@ -1,5 +1,5 @@
 import { Menu, RefreshCw, Search, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useState } from 'react';
 import { TOPIC_MAP } from '../../shared/topics.js';
 import type { FeedResponse, StoryItem, TopicId } from '../../shared/types.js';
 import { EmptyState } from '../components/EmptyState.js';
@@ -7,6 +7,7 @@ import { StoryCard } from '../components/StoryCard.js';
 import { TopicSidebar } from '../components/TopicSidebar.js';
 
 export type FeedFilter = 'all' | 'breaking' | 'trending';
+export type RegionFilter = 'all' | 'india' | 'international';
 export type FeedSort = 'importance' | 'newest';
 
 interface TopicFeedPageProps {
@@ -14,14 +15,21 @@ interface TopicFeedPageProps {
   feed: FeedResponse | null;
   loading: boolean;
   error: string | null;
+  isConnectivityError: boolean;
   filter: FeedFilter;
+  regionFilter: RegionFilter;
   sort: FeedSort;
   searchQuery: string;
+  searchInputRef?: RefObject<HTMLInputElement | null>;
+  highlightedStoryId?: string | null;
+  savedIds: Set<string>;
+  onToggleSave: (story: StoryItem) => void;
   onFilterChange: (filter: FeedFilter) => void;
+  onRegionFilterChange: (region: RegionFilter) => void;
   onSortChange: (sort: FeedSort) => void;
   onSearchChange: (q: string) => void;
   onSelectTopic: (topic: TopicId) => void;
-  onOpenStory: (story: StoryItem) => void;
+  onOpenStory: (story: StoryItem, visibleList: StoryItem[]) => void;
   onRefresh: () => void;
   onGoHome: () => void;
 }
@@ -31,10 +39,17 @@ export function TopicFeedPage({
   feed,
   loading,
   error,
+  isConnectivityError,
   filter,
+  regionFilter,
   sort,
   searchQuery,
+  searchInputRef,
+  highlightedStoryId,
+  savedIds,
+  onToggleSave,
   onFilterChange,
+  onRegionFilterChange,
   onSortChange,
   onSearchChange,
   onSelectTopic,
@@ -45,6 +60,14 @@ export function TopicFeedPage({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const topicDef = TOPIC_MAP[topic];
 
+  useEffect(() => {
+    if (!highlightedStoryId || loading) return;
+    const el = document.getElementById(`story-${highlightedStoryId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [highlightedStoryId, loading]);
+
   const visibleStories = useMemo(() => {
     if (!feed) return [];
     const query = searchQuery.trim().toLowerCase();
@@ -52,6 +75,7 @@ export function TopicFeedPage({
     const filtered = feed.stories.filter((story) => {
       if (filter === 'breaking' && !story.isBreaking) return false;
       if (filter === 'trending' && !story.isTrending) return false;
+      if (regionFilter !== 'all' && story.region !== regionFilter) return false;
 
       if (query) {
         const inHeadline = story.headline.toLowerCase().includes(query);
@@ -70,10 +94,11 @@ export function TopicFeedPage({
       }
       return b.relevanceScore - a.relevanceScore;
     });
-  }, [feed, filter, sort, searchQuery]);
+  }, [feed, filter, regionFilter, sort, searchQuery]);
 
   const resetFilters = () => {
     onFilterChange('all');
+    onRegionFilterChange('all');
     onSearchChange('');
   };
 
@@ -119,41 +144,52 @@ export function TopicFeedPage({
 
           <h1 className="feed-title">{topicDef.name}</h1>
           <p className="feed-subtitle">{topicDef.description}</p>
-
-          {feed?.mode === 'demo' && (
-            <div className="demo-banner" role="note">
-              <strong>Demo data:</strong>{' '}
-              <span>
-                {feed.notice ??
-                  'Displaying realistic sample stories. Configure live RSS or NewsAPI in .env for live feeds.'}
-              </span>
-            </div>
-          )}
         </div>
 
         <div className="controls-bar" role="region" aria-label="Feed controls">
-          <div className="filter-group" role="group" aria-label="Filter stories">
-            {(['all', 'breaking', 'trending'] as FeedFilter[]).map((item) => (
-              <button
-                key={item}
-                type="button"
-                className="filter-pill"
-                aria-pressed={filter === item}
-                onClick={() => onFilterChange(item)}
-              >
-                {item === 'all'
-                  ? 'All'
-                  : item === 'breaking'
-                    ? 'Breaking'
-                    : 'Trending'}
-              </button>
-            ))}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <div className="filter-group" role="group" aria-label="Filter stories">
+              {(['all', 'breaking', 'trending'] as FeedFilter[]).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className="filter-pill"
+                  aria-pressed={filter === item}
+                  onClick={() => onFilterChange(item)}
+                >
+                  {item === 'all'
+                    ? 'All'
+                    : item === 'breaking'
+                      ? 'Breaking'
+                      : 'Trending'}
+                </button>
+              ))}
+            </div>
+
+            <div className="filter-group" role="group" aria-label="Filter by region">
+              {(['all', 'india', 'international'] as RegionFilter[]).map((reg) => (
+                <button
+                  key={reg}
+                  type="button"
+                  className="filter-pill"
+                  aria-pressed={regionFilter === reg}
+                  onClick={() => onRegionFilterChange(reg)}
+                >
+                  {reg === 'all'
+                    ? 'All Regions'
+                    : reg === 'india'
+                      ? 'India'
+                      : 'International'}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="controls-right">
             <div className="search-box">
               <Search size={15} className="search-icon" aria-hidden="true" />
               <input
+                ref={searchInputRef}
                 type="search"
                 className="search-input"
                 placeholder="Search headlines or publishers..."
@@ -191,14 +227,22 @@ export function TopicFeedPage({
         {loading && (
           <div className="empty-state" role="status">
             <h3>Loading {topicDef.name} briefing...</h3>
-            <p>Gathering and ranking the latest stories for interview relevance.</p>
+            <p>
+              Fetching and ranking live stories from configured business
+              publishers.
+            </p>
           </div>
         )}
 
         {!loading && error && (
           <EmptyState
-            title="Could not load this desk"
+            title={
+              isConnectivityError
+                ? 'No internet/connectivity found'
+                : 'Could not load this desk'
+            }
             description={error}
+            isConnectivityError={isConnectivityError}
             onReset={onRefresh}
             resetLabel="Try again"
           />
@@ -222,7 +266,10 @@ export function TopicFeedPage({
               <StoryCard
                 key={story.id}
                 story={story}
-                onOpenStory={onOpenStory}
+                isSaved={savedIds.has(story.id)}
+                isHighlighted={highlightedStoryId === story.id}
+                onToggleSave={onToggleSave}
+                onOpenStory={(selected) => onOpenStory(selected, visibleStories)}
               />
             ))}
           </div>
