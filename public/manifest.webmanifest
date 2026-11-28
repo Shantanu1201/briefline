@@ -1,0 +1,18 @@
+{
+  "name": "Briefline — MBA News Briefing",
+  "short_name": "Briefline",
+  "description": "Know what matters before the conversation starts. Curated business & MBA interview news briefing.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
