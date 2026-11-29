@@ -27,13 +27,30 @@ jobs:
           java-version: 21
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --include=dev
 
-      - name: Build web app & sync Android
+      - name: Build web app
         env:
           VITE_API_BASE_URL: ${{ github.event.inputs.api_base_url || vars.VITE_API_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Ensure Capacitor Android project (Android 15+)
         run: |
-          npm run build
+          if [ ! -f capacitor.config.ts ]; then
+            cat << 'EOF' > capacitor.config.ts
+          import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.briefline.app',
+            appName: 'Briefline',
+            webDir: 'dist',
+            server: { androidScheme: 'https', iosScheme: 'https' },
+          };
+          export default config;
+          EOF
+          fi
+          rm -rf android
+          npx cap add android
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 35/' android/variables.gradle
           npx cap sync android
 
       - name: Build Debug APK
