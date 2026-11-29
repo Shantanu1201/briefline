@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { TOPIC_MAP } from '../../shared/topics.js';
 import type { StoryItem, TopicId } from '../../shared/types.js';
 import { fetchTopicFeed } from '../api/newsApi.js';
@@ -47,6 +49,17 @@ export function saveNotificationPrefs(prefs: NotificationPrefs): void {
 }
 
 export async function requestAlertPermission(): Promise<NotificationPermission> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const current = await LocalNotifications.checkPermissions();
+      if (current.display === 'granted') return 'granted';
+      const req = await LocalNotifications.requestPermissions();
+      return req.display === 'granted' ? 'granted' : 'denied';
+    } catch {
+      return 'denied';
+    }
+  }
+
   if (typeof Notification === 'undefined') {
     return 'denied';
   }
@@ -56,17 +69,65 @@ export async function requestAlertPermission(): Promise<NotificationPermission> 
   return Notification.requestPermission();
 }
 
+export function registerNativeNotificationClickHandler(
+  onNavigate: (url: string) => void
+): () => void {
+  if (!Capacitor.isNativePlatform()) {
+    return () => {};
+  }
+
+  let removed = false;
+  const listenerPromise = LocalNotifications.addListener(
+    'localNotificationActionPerformed',
+    (action) => {
+      const url = action.notification?.extra?.url;
+      if (typeof url === 'string' && url) {
+        onNavigate(url);
+      }
+    }
+  );
+
+  return () => {
+    if (removed) return;
+    removed = true;
+    void listenerPromise.then((handle) => handle.remove()).catch(() => {});
+  };
+}
+
 async function showBrieflineNotification(
   story: StoryItem,
   topic: TopicId
 ): Promise<void> {
+  const topicName = TOPIC_MAP[topic]?.name ?? 'Briefline';
+  const targetUrl = `/?topic=${encodeURIComponent(topic)}&highlight=${encodeURIComponent(story.id)}`;
+  const title = `${topicName} · ${story.publisher}`;
+
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const perm = await LocalNotifications.checkPermissions();
+      if (perm.display !== 'granted') return;
+
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            id: Math.floor(Date.now() % 2_000_000_000),
+            title,
+            body: story.headline,
+            schedule: { at: new Date(Date.now() + 250) },
+            extra: { url: targetUrl },
+          },
+        ],
+      });
+    } catch {
+      // ignore native schedule errors
+    }
+    return;
+  }
+
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
     return;
   }
 
-  const topicName = TOPIC_MAP[topic]?.name ?? 'Briefline';
-  const targetUrl = `/?topic=${encodeURIComponent(topic)}&highlight=${encodeURIComponent(story.id)}`;
-  const title = `${topicName} · ${story.publisher}`;
   const options: NotificationOptions = {
     body: story.headline,
     icon: '/icon.svg',
