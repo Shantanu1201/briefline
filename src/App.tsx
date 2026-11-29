@@ -232,7 +232,7 @@ export function App() {
 
     saveNotificationPrefs({ ...prefs, enabled: true });
     setAlertsEnabled(true);
-    showAlertToast('News notifications on (checking every 4 min).');
+    showAlertToast('News notifications on (checking every 10 min).');
     void checkAndNotifyImportantNews(lastTopic);
   };
 
@@ -256,7 +256,7 @@ export function App() {
     }
   }, []);
 
-  // Run 4-minute important-news notification checks while enabled
+  // Run 10-minute important-news notification checks while enabled
   useEffect(() => {
     if (!alertsEnabled) return;
 
