@@ -189,6 +189,23 @@ select {
   box-shadow: 0 0 0 3px var(--accent-burgundy-tint);
 }
 
+.alert-toast {
+  position: fixed;
+  top: calc(4.25rem + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  background-color: var(--ink-primary);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 6px 20px rgba(27, 25, 23, 0.18);
+  max-width: calc(100vw - 2rem);
+  text-align: center;
+}
+
 .saved-count-dot {
   position: absolute;
   top: -3px;
