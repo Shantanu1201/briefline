@@ -11,10 +11,14 @@ const newsService = new NewsService();
 const port = Number(process.env.PORT || 3001);
 
 // Allow cross-origin requests from Capacitor native apps (https://localhost, capacitor://localhost)
-app.use('/api', (_req, res, next) => {
+app.use('/api', (req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(204);
+    return;
+  }
   next();
 });
 
