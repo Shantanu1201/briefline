@@ -26,11 +26,16 @@ export async function fetchTopicFeed(
       ''
     ) ?? '';
 
+  const targetUrl = `${baseUrl}/api/news?${query.toString()}`;
+
   let response: Response;
   try {
-    response = await fetch(`${baseUrl}/api/news?${query.toString()}`);
-  } catch {
-    throw new NoConnectivityError();
+    response = await fetch(targetUrl);
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : 'Network error';
+    throw new NoConnectivityError(
+      `No internet/connectivity found. (${baseUrl || 'local origin'} — ${detail})`
+    );
   }
 
   if (!response.ok) {
