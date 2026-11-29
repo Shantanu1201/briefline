@@ -17,6 +17,7 @@ import {
   checkAndNotifyImportantNews,
   loadNotificationPrefs,
   NOTIFICATION_INTERVAL_MS,
+  registerNativeNotificationClickHandler,
   requestAlertPermission,
   saveNotificationPrefs,
 } from './utils/notifications.js';
@@ -72,6 +73,7 @@ export function App() {
   const [alertsEnabled, setAlertsEnabled] = useState<boolean>(
     () => loadNotificationPrefs().enabled
   );
+  const [alertStatusMsg, setAlertStatusMsg] = useState<string | null>(null);
 
   // Preserved feed context when navigating to Page 3 and returning to Page 2
   const [filter, setFilter] = useState<FeedFilter>('all');
@@ -203,26 +205,58 @@ export function App() {
     }
   };
 
+  const showAlertToast = (msg: string) => {
+    setAlertStatusMsg(msg);
+    window.setTimeout(() => {
+      setAlertStatusMsg((prev) => (prev === msg ? null : prev));
+    }, 3500);
+  };
+
   const handleToggleAlerts = async () => {
     const prefs = loadNotificationPrefs();
     if (prefs.enabled) {
       saveNotificationPrefs({ ...prefs, enabled: false });
       setAlertsEnabled(false);
+      showAlertToast('News notifications turned off.');
       return;
     }
 
     const permission = await requestAlertPermission();
     if (permission !== 'granted') {
       setAlertsEnabled(false);
+      showAlertToast(
+        'Notification permission denied. Allow notifications in system settings.'
+      );
       return;
     }
 
     saveNotificationPrefs({ ...prefs, enabled: true });
     setAlertsEnabled(true);
+    showAlertToast('News notifications on (checking every 4 min).');
     void checkAndNotifyImportantNews(lastTopic);
   };
 
-  // Run 45-minute important-news notification checks while enabled
+  const navigateFromNotificationUrl = useCallback((url: string) => {
+    try {
+      const parsed = new URL(url, window.location.origin);
+      const topicParam = parsed.searchParams.get('topic');
+      const highlightParam = parsed.searchParams.get('highlight') || undefined;
+      if (isValidTopicId(topicParam)) {
+        setFilter('all');
+        setRegionFilter('all');
+        setSearchQuery('');
+        setRoute({
+          page: 'feed',
+          topic: topicParam,
+          highlightStoryId: highlightParam,
+        });
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }, []);
+
+  // Run 4-minute important-news notification checks while enabled
   useEffect(() => {
     if (!alertsEnabled) return;
 
@@ -238,33 +272,26 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [alertsEnabled, lastTopic]);
 
-  // Listen for notification clicks routed from the Service Worker
+  // Listen for notification clicks from Service Worker (web) and Capacitor (native)
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
+    const cleanupNative = registerNativeNotificationClickHandler(
+      navigateFromNotificationUrl
+    );
+
+    if (!('serviceWorker' in navigator)) {
+      return cleanupNative;
+    }
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: string; url?: string } | undefined;
       if (data?.type !== 'BRIEFLINE_NAVIGATE' || !data.url) return;
-      try {
-        const parsed = new URL(data.url, window.location.origin);
-        const topicParam = parsed.searchParams.get('topic');
-        const highlightParam = parsed.searchParams.get('highlight') || undefined;
-        if (isValidTopicId(topicParam)) {
-          setFilter('all');
-          setRegionFilter('all');
-          setSearchQuery('');
-          setRoute({
-            page: 'feed',
-            topic: topicParam,
-            highlightStoryId: highlightParam,
-          });
-        }
-      } catch {
-        // ignore invalid URL
-      }
+      navigateFromNotificationUrl(data.url);
     };
     navigator.serviceWorker.addEventListener('message', onMessage);
-    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
-  }, []);
+    return () => {
+      cleanupNative();
+      navigator.serviceWorker.removeEventListener('message', onMessage);
+    };
+  }, [navigateFromNotificationUrl]);
 
   const activeBottomTab: NavTab =
     route.page === 'home'
@@ -303,6 +330,12 @@ export function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
+
+      {alertStatusMsg && (
+        <div className="alert-toast" role="status" aria-live="polite">
+          {alertStatusMsg}
+        </div>
+      )}
 
       {route.page === 'home' && <HomePage onSelectTopic={handleSelectTopic} />}
 
