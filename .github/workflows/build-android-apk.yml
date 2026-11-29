@@ -50,7 +50,7 @@ jobs:
           fi
           rm -rf android
           npx cap add android
-          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 35/' android/variables.gradle
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 34/' android/variables.gradle
           npx cap sync android
 
       - name: Build Debug APK
