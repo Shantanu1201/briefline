@@ -4,7 +4,7 @@ import { TOPIC_MAP } from '../../shared/topics.js';
 import type { StoryItem, TopicId } from '../../shared/types.js';
 import { fetchTopicFeed } from '../api/newsApi.js';
 
-export const NOTIFICATION_INTERVAL_MS = 4 * 60 * 1000; // 4 minutes
+export const NOTIFICATION_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
 const PREF_KEY = 'briefline_notifications_v1';
 
 const PRIORITY_TOPICS: TopicId[] = [
